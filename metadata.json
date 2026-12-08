@@ -1,0 +1,6 @@
+{
+  "name": "InSite Build",
+  "description": "Mobile-first client portal and construction project tracker for InSite Build – Engineers & Contractors, Mumbai.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

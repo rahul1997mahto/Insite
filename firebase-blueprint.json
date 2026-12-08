@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and role metadata",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "enum": ["client", "consultant", "admin"] },
+        "language": { "type": "string", "enum": ["en", "hi", "mr"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "role", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Construction site project record",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "clientPhone": { "type": "string", "minLength": 5, "maxLength": 20 },
+        "clientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "address": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "mapsPinUrl": { "type": "string", "maxLength": 500 },
+        "serviceTypes": { "type": "array", "description": "Bounded up to 10 services" },
+        "status": {
+          "type": "string",
+          "enum": ["Enquiry", "Site Visit Scheduled", "Estimate Sent", "Approved", "Work in Progress", "Completed", "Under Warranty"]
+        },
+        "overallProgress": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "expectedCompletionDate": { "type": "string", "maxLength": 20 },
+        "shareToken": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "consultantUids": { "type": "array", "description": "Bounded up to 10 consultant UIDs" },
+        "consultantPhones": { "type": "array", "description": "Bounded up to 10 consultant phone numbers" },
+        "review": { "type": "object", "description": "Client post-completion rating and written review" },
+        "warranty": { "type": "object", "description": "Warranty card details and claim flag" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "clientName", "clientPhone", "clientUid", "address", "status", "overallProgress", "createdAt", "updatedAt"]
+    },
+    "GanttActivity": {
+      "title": "GanttActivity",
+      "description": "Construction bar chart activity row inside a project",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "startDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "durationDays": { "type": "number" },
+        "endDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "dependencyId": { "type": "string", "maxLength": 128 },
+        "assignedCrew": { "type": "string", "maxLength": 100 },
+        "progress": { "type": "number" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "name", "startDate", "durationDays", "endDate", "progress", "createdAt", "updatedAt"]
+    },
+    "ActivityComment": {
+      "title": "ActivityComment",
+      "description": "Consultant, client, or admin comment on a Gantt activity",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "authorRole": { "type": "string", "enum": ["client", "consultant", "admin"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "authorRole", "text", "createdAt"]
+    },
+    "SiteUpdate": {
+      "title": "SiteUpdate",
+      "description": "Daily or weekly site update with optional photo and category",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["progress", "before", "after"] },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "notes", "category", "authorUid", "createdAt"]
+    },
+    "Estimate": {
+      "title": "Estimate",
+      "description": "Project BOQ estimate version with client approval status",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "number" },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Approved", "Revision Requested", "Rejected"] },
+        "clientComment": { "type": "string", "maxLength": 1000 },
+        "changeNote": { "type": "string", "maxLength": 500 },
+        "subtotal": { "type": "number" },
+        "gstTotal": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "items": { "type": "array", "description": "Bounded up to 50 BOQ line items" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "version", "status", "subtotal", "gstTotal", "grandTotal", "items", "createdAt", "updatedAt"]
+    },
+    "PaymentMilestone": {
+      "title": "PaymentMilestone",
+      "description": "Payment schedule milestone and receipt record",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "stage": { "type": "string", "enum": ["Advance", "Mid-work", "Final"] },
+        "amount": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Pending", "Submitted", "Paid"] },
+        "screenshotUrl": { "type": "string", "maxLength": 1000 },
+        "receiptNumber": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "stage", "amount", "status", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Client request or complaint ticket with replies",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["Extra Work", "Change Request", "Leakage After Work", "Delay Complaint"] },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Resolved"] },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "category", "subject", "description", "status", "authorUid", "createdAt", "updatedAt"]
+    },
+    "TicketMessage": {
+      "title": "TicketMessage",
+      "description": "Chat reply inside a support ticket",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderRole": { "type": "string", "enum": ["client", "admin"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "senderName", "senderRole", "text", "createdAt"]
+    },
+    "ProjectDocument": {
+      "title": "ProjectDocument",
+      "description": "Drawing, agreement, or invoice document linked to a project",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "docType": { "type": "string", "enum": ["Drawing (PDF/DWG)", "Agreement", "Invoice", "Receipt"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "fileUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "uploadedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "docType", "fileName", "fileUrl", "uploadedByUid", "createdAt"]
+    },
+    "ScheduleEvent": {
+      "title": "ScheduleEvent",
+      "description": "Site visit or work schedule entry",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "eventType": { "type": "string", "enum": ["Site Visit", "Work Day", "Inspection", "Handover"] },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "timeSlot": { "type": "string", "maxLength": 40 },
+        "assignedWorkers": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "eventType", "date", "createdAt"]
+    },
+    "LeadRequest": {
+      "title": "LeadRequest",
+      "description": "New site/repair request or measurement/estimate request",
+      "type": "object",
+      "properties": {
+        "requestType": { "type": "string", "enum": ["site_request", "measurement_request"] },
+        "clientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 20 },
+        "address": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "mapsPinUrl": { "type": "string", "maxLength": 500 },
+        "serviceTypes": { "type": "array", "description": "Bounded up to 10 services" },
+        "description": { "type": "string", "maxLength": 2000 },
+        "preferredDate": { "type": "string", "maxLength": 20 },
+        "timeSlot": { "type": "string", "maxLength": 40 },
+        "rooms": { "type": "array", "description": "Bounded up to 20 rooms" },
+        "totalAreaSqFt": { "type": "number" },
+        "status": { "type": "string", "enum": ["New", "Visit Scheduled", "Converted"] },
+        "convertedProjectId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestType", "clientUid", "name", "phone", "address", "status", "createdAt", "updatedAt"]
+    },
+    "RateItem": {
+      "title": "RateItem",
+      "description": "Admin standard rate list item",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "item": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "rate": { "type": "number" },
+        "gstPercent": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "item", "unit", "rate", "gstPercent", "updatedAt"]
+    },
+    "Consultant": {
+      "title": "Consultant",
+      "description": "Invited consultant directory record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 20 },
+        "specialty": { "type": "string", "maxLength": 100 },
+        "invitedProjectIds": { "type": "array", "description": "Bounded up to 50 project IDs" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Push or WhatsApp notification log entry",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "channel": { "type": "string", "enum": ["push", "whatsapp"] },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "title", "message", "channel", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles isolated per user or admin"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Projects accessible by admin, owning client, or invited consultants"
+    },
+    "/projects/{projectId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/GanttActivity" },
+      "description": "Gantt chart activities under a project"
+    },
+    "/projects/{projectId}/activities/{activityId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/ActivityComment" },
+      "description": "Consultant, client, and admin comments on a Gantt activity"
+    },
+    "/projects/{projectId}/updates/{updateId}": {
+      "schema": { "$ref": "#/entities/SiteUpdate" },
+      "description": "Progress updates and before/after photos"
+    },
+    "/projects/{projectId}/estimates/{estimateId}": {
+      "schema": { "$ref": "#/entities/Estimate" },
+      "description": "Versioned BOQ estimates for a project"
+    },
+    "/projects/{projectId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentMilestone" },
+      "description": "Milestone payment schedule and receipts"
+    },
+    "/projects/{projectId}/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Requests and complaints for a project"
+    },
+    "/projects/{projectId}/tickets/{ticketId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/TicketMessage" },
+      "description": "Chat messages within a ticket"
+    },
+    "/projects/{projectId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/ProjectDocument" },
+      "description": "Project drawings, agreements, and invoices"
+    },
+    "/projects/{projectId}/scheduleEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/ScheduleEvent" },
+      "description": "Upcoming site visits and work days"
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/LeadRequest" },
+      "description": "New site and measurement requests submitted by clients"
+    },
+    "/rateList/{rateId}": {
+      "schema": { "$ref": "#/entities/RateItem" },
+      "description": "Admin standard rate list"
+    },
+    "/consultants/{consultantId}": {
+      "schema": { "$ref": "#/entities/Consultant" },
+      "description": "Invited consultant directory"
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app push and WhatsApp notifications"
+    }
+  }
+}
